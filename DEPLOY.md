@@ -6,10 +6,10 @@
 
    ```bash
    git clone https://github.com/kulakowka/lyapni && cd lyapni
-   firebase hosting:sites:create lyapni-ak --project antonkulakov
+   firebase hosting:sites:create blurt-ak --project antonkulakov
    ```
 
-   Если имя `lyapni-ak` занято, возьми другое и впиши его в `firebase.json` и закоммить.
+   Если имя `blurt-ak` занято, возьми другое и впиши его в `firebase.json` и закоммить.
 
 2. Положить ключ в секреты GitHub. Команда сама создаст ключ и загрузит его, на диске он не останется:
 
@@ -29,8 +29,8 @@
    gh workflow run firebase-hosting-merge.yml
    ```
 
-   Или кнопкой: GitHub → Actions → Deploy to Firebase Hosting on merge → Run workflow. Через пару минут сайт откроется на https://lyapni-ak.web.app.
+   Или кнопкой: GitHub → Actions → Deploy to Firebase Hosting on merge → Run workflow. Через пару минут сайт откроется на https://blurt-ak.web.app.
 
-4. Привязать поддомен: консоль Firebase → Hosting → `lyapni-ak` → Add custom domain → `lyapni.antonkulakov.com`. Firebase покажет запись DNS, её добавить там же, где запись для `english`.
+4. Привязать поддомен: консоль Firebase → Hosting → `blurt-ak` → Add custom domain → `blurt.antonkulakov.com`. Firebase покажет запись DNS, её добавить там же, где запись для `english`.
 
 Дальше сайт обновляется сам после каждого пуша в `main`.

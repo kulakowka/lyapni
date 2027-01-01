@@ -44,6 +44,8 @@ kbd{font:700 14px/1 var(--body);padding:6px 9px;border-radius:8px;background:rgb
 
 /* настройка */
 .setup{padding-block:24px 30px;display:grid;gap:20px}
+.setup>.seg{margin:0}
+.setup>.seg button{min-height:56px;padding-inline:22px;font-size:20px}
 .setup h1{font-size:clamp(32px,3.6vw,48px)}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .team{border-radius:26px;padding:18px 20px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 16px;align-items:center}
@@ -53,7 +55,8 @@ kbd{font:700 14px/1 var(--body);padding:6px 9px;border-radius:8px;background:rgb
 .team .link{color:#fff;flex:none}
 .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:center}
 .chip{background:rgb(255 255 255/.2);color:#fff;border-radius:22px;padding:6px 16px;font-weight:700}
-.chip:hover{background:rgb(255 255 255/.34)}
+.panel .chip{background:var(--ink)}
+button.chip:hover{background:rgb(255 255 255/.34)}
 .panel{background:var(--soft);border-radius:26px;padding:18px 20px;display:grid;gap:12px}
 .panel label,.lab{font-weight:800}
 .panel input{width:100%;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 16px;min-height:54px;font-size:18px}
@@ -68,6 +71,7 @@ kbd{font:700 14px/1 var(--body);padding:6px 9px;border-radius:8px;background:rgb
 .score>div{display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);font-weight:800;font-size:clamp(16px,1.7vw,22px);line-height:1.15}
 .score>div:last-child{flex-direction:row-reverse;text-align:right}
 .score b{font-family:var(--head);font-weight:400;font-size:clamp(34px,4vw,54px);line-height:1}
+.score.one>div{background:var(--ink);color:#fff}.score.one b{color:var(--sun)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:8px}
 .bar .tools{display:flex;gap:6px}
 .ico{background:rgb(29 17 54/.1);border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px}
@@ -103,7 +107,7 @@ kbd{font:700 14px/1 var(--body);padding:6px 9px;border-radius:8px;background:rgb
 .help b{color:var(--ink)}
 .keys{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:12px;padding-block:14px 18px}
 .keys .btn{min-height:74px;padding-inline:10px}.keys,.top,.bar{flex:none}
-.keys.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.keys.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.keys.kf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .keys .alt,.keys .sun{color:var(--ink)}
 .tell{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;text-align:left}
 .tell button{background:var(--soft);border-radius:22px;padding:18px 22px;display:block;text-align:left}
@@ -136,6 +140,9 @@ kbd{font:700 14px/1 var(--body);padding:6px 9px;border-radius:8px;background:rgb
 .pod>div{border-radius:24px;padding:16px 20px;line-height:1.3}
 .pod b{font:400 clamp(44px,5vw,68px)/1 var(--head);display:block}
 .pod strong{display:block;font-size:20px;line-height:1.2;margin-bottom:8px}
+.prizes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.prizes li{background:#fff;border-radius:14px;padding:8px 14px;line-height:1.3}
+.prizes b{display:block;font-weight:800}
 .words{background:var(--soft);padding-block:28px 40px}
 .words h2{font-size:clamp(26px,2.8vw,38px);margin-bottom:6px}
 .words ul{columns:3 260px;column-gap:36px;margin-top:18px}

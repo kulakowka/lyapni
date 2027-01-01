@@ -22,7 +22,7 @@ const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ channel: 'chrome' });
 const problems = [];
 
-async function play(name, viewport) {
+async function play(name, viewport, names, team = false) {
   const page = await browser.newPage({ viewport });
   page.on('pageerror', e => problems.push(`${name}: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') problems.push(`${name}: ${m.text()}`); });
@@ -56,7 +56,8 @@ async function play(name, viewport) {
 
   await look('home');
   await press('Space');
-  await page.fill('#people', 'Маша, Боря, Оля, Влад');
+  if (team) await page.click('#b-mode-team');
+  await page.fill('#people', names);
   await look('setup');
   await page.click('#b-turns-1');
   await page.evaluate(() => document.activeElement.blur());
@@ -65,7 +66,7 @@ async function play(name, viewport) {
     assert(guard++ < 400, `${name}: партия не заканчивается`);
     const { screen, g, set } = s, round = g.cur?.round || set.rounds[g.r];
     await look(screen === 'bluff' ? (g.cur.pick ? 'bluff-told' : 'bluff') : `${screen}-${round}`);
-    if (screen === 'hand') { await press(/say|act/.test(round) ? (g.t % 2 ? 'Digit2' : 'Digit1') : 'Space'); await page.clock.runFor(1600); }
+    if (screen === 'hand') { await press(/say|act/.test(round) ? (g.n % 2 ? 'Digit2' : 'Digit1') : 'Space'); await page.clock.runFor(1600); }
     else if (screen === 'play') { await page.clock.runFor(Math.min(9000, g.cur.left + 100)); if ((await state()).screen === 'play') await press(g.cur.items.length % 3 === 2 ? 'KeyS' : 'Space'); }
     else if (screen === 'bluff') await press(g.t % 2 ? 'Digit1' : 'Digit2');
     else { await page.clock.runFor(1500); await press('Space'); }
@@ -85,10 +86,10 @@ async function play(name, viewport) {
 
 try {
   await Promise.all([
-    play('laptop', { width: 1366, height: 768 }),
-    play('small', { width: 1280, height: 620 }),
-    play('big', { width: 1920, height: 1080 }),
-    play('phone', { width: 390, height: 844 }),
+    play('laptop', { width: 1366, height: 768 }, 'Аня, Гена, Ян'),
+    play('small', { width: 1280, height: 620 }, 'Аня, Гена'),
+    play('big', { width: 1920, height: 1080 }, 'Маша, Боря, Оля, Влад', true),
+    play('phone', { width: 390, height: 844 }, 'Аня, Гена, Ян, Оля, Константин'),
   ]);
 } finally { await browser.close(); server.close(); }
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

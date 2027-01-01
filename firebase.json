@@ -1,2 +1,2 @@
-{"hosting":{"site":"lyapni-ak","public":"public","cleanUrls":true,
+{"hosting":{"site":"blurt-ak","public":"public","cleanUrls":true,
  "headers":[{"source":"**","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}

@@ -14,7 +14,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 const html = readFileSync(join(root, 'index.html'), 'utf8').replace(/<link[^>]*>/g, '')
   .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${readFileSync(join(root, f), 'utf8')}</script>`);
 
-function open(storage = {}) {
+function open(storage = {}, tag = '') {
   let now = 0, id = 0, timers = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', e => { throw e; });
@@ -45,21 +45,26 @@ function open(storage = {}) {
     key: code => { wait(300); doc.body.dispatchEvent(new window.KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })); },
     click: sel => { wait(300); const el = doc.querySelector(sel); assert(el, `нет кнопки ${sel}`); el.click(); },
     type: (sel, value) => { const el = doc.querySelector(sel); el.value = value; el.dispatchEvent(new window.Event('input', { bubbles: true })); },
-    shot: name => { if (shots) writeFileSync(join(shots, name + '.html'), '<!doctype html>' + doc.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')); },
+    shot: name => { if (shots) writeFileSync(join(shots, tag + name + '.html'), '<!doctype html>' + doc.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')); },
   };
 }
 
-function playGame(turns) {
-  const p = open(), once = new Set(), cards = [];
+function playGame({ team = false, names, turns = 1 }) {
+  const p = open({}, `${team ? 'team' : 'free'}${names.split(',').length}-`), once = new Set(), cards = [];
   const first = name => !once.has(name) && once.add(name);
   const shot = name => { if (first('shot ' + name)) p.shot(name); };
   p.shot('home');
   p.key('Space');
-  p.type('#people', 'Маша, Боря, Оля, Влад, Маша');
-  assert.deepEqual([...p.doc.querySelectorAll('.chip')].map(c => c.textContent).sort(), ['Боря', 'Влад', 'Маша', 'Маша 2', 'Оля']);
+  assert.equal(p.state()?.set.mode ?? 'free', 'free', 'режим без команд включён сразу');
+  if (team) p.click('#b-mode-team');
+  p.type('#people', names);
+  const crew = [...p.doc.querySelectorAll('.chip')].map(c => c.textContent);
   p.shot('setup');
-  p.type('#name0', '<b>x</b>"'); // чужая разметка в имени не должна сработать
-  assert.equal(p.doc.querySelector('.team b'), null);
+  if (team) {
+    assert.deepEqual(crew.sort(), ['Боря', 'Влад', 'Маша', 'Маша 2', 'Оля']);
+    p.type('#name0', '<b>x</b>"'); // чужая разметка в имени не должна сработать
+    assert.equal(p.doc.querySelector('.team b'), null);
+  }
   p.click(`#b-turns-${turns}`);
   p.key('Space');
 
@@ -67,10 +72,11 @@ function playGame(turns) {
     assert(guard < 5000, 'партия не заканчивается');
     const { screen, g, set } = p.state(), round = g.cur?.round || set.rounds[g.r];
     if (screen !== 'play') shot(`${screen}-${round}`);
+    if (!team && /intro|hand/.test(screen)) assert(!/оперник|очк|оманд|штраф/i.test(p.doc.querySelector('#app').textContent), `без команд экран ${screen} говорит о соперниках или очках`);
     if (screen === 'intro' || screen === 'reveal') p.key('Space');
-    else if (screen === 'hand') { p.key(/say|act/.test(round) ? (g.t % 2 ? 'Digit2' : 'Digit1') : 'Space'); p.wait(1600); }
+    else if (screen === 'hand') { p.key(/say|act/.test(round) ? (g.n % 2 ? 'Digit2' : 'Digit1') : 'Space'); p.wait(1600); }
     else if (screen === 'play') {
-      p.wait(Math.min(4000, g.cur.left + 100));
+      for (let i = 0; i < 40 && p.doc.querySelector('#b-ok'); i++) p.wait(100); // до 4 секунд или до звонка
       if (p.state().screen !== 'play') continue;
       const c = p.state().g.cur, n = c.items.length;
       if (n === 1) shot(`play-${round}`);
@@ -80,7 +86,8 @@ function playGame(turns) {
         assert(Math.abs(p.state().g.cur.left - left) < 600, 'на паузе время стоит');
       }
       cards.push([round, c.card.en]);
-      p.key(['Space', 'Space', 'KeyS', 'Space', 'KeyX'][n % 5]);
+      assert.equal(!!p.doc.querySelector('#b-foul'), team, 'штраф есть только у команд');
+      p.key(['Space', 'Space', 'KeyS', 'Space', team ? 'KeyX' : 'KeyS'][n % 5]);
     } else if (screen === 'bluff') {
       if (!g.cur.pick) { p.key(g.t % 2 ? 'Digit1' : 'Digit2'); continue; }
       shot('bluff-told');
@@ -89,20 +96,27 @@ function playGame(turns) {
     } else if (screen === 'result') {
       if (first('late')) { p.key('Space'); assert.equal(p.state().screen, 'result', 'поздний пробел не листает итоги'); }
       p.wait(1500);
-      const before = p.state().g.log.at(-1).pts;
-      for (let i = 0; i < 3; i++) p.click('#i0');
-      assert.equal(p.state().g.log.at(-1).pts, before, 'исправление счёта ходит по кругу');
+      const last = () => JSON.stringify(p.state().g.log.at(-1)), before = last(), step = team ? 3 : 2;
+      for (let i = 1; i <= step; i++) { p.click('#i0'); assert.equal(last() === before, i === step, 'исправление счёта ходит по кругу'); }
       p.key('Space');
     } else assert.fail(`неожиданный экран ${screen}`);
   }
   p.shot('end');
   const { log } = p.state().g, total = t => log.reduce((s, e) => s + (e.team === t ? e.pts : 0), 0);
-  assert.equal(log.length, 5 * 2 * turns, 'все ходы сыграны');
-  for (const e of log) { // правила счёта: угадали 1 или 2 очка, штраф минус 1, меньше нуля не бывает
-    const n = st => e.items.filter(i => i.st === st).length;
-    assert.equal(e.pts, e.round === 'bluff' ? 2 : Math.max(0, n('ok') * e.mult - n('foul')), `счёт хода ${e.round}`);
+  const ok = e => e.items.filter(i => i.st === 'ok').length, foul = e => e.items.filter(i => i.st === 'foul').length;
+  const shown = [...p.doc.querySelectorAll('.score b')].map(b => +b.textContent);
+  if (team) {
+    assert.equal(log.length, 5 * 2 * turns, 'все ходы сыграны');
+    for (const e of log) assert.equal(e.pts, e.round === 'bluff' ? 2 : Math.max(0, ok(e) * e.mult - foul(e)), `счёт хода ${e.round}`);
+    assert.deepEqual(shown, [total(0), total(1)]);
+  } else {
+    assert.equal(log.length, 4 * 2 * turns + [1, 1, 2][turns - 1], 'все ходы сыграны');
+    assert.deepEqual(shown, [log.filter(e => e.round !== 'story').reduce((n, e) => n + ok(e), 0), log.filter(e => e.fooled).length], 'общий счёт');
+    assert.equal(log.reduce((n, e) => n + foul(e), 0), 0, 'штрафов нет');
+    const who = crew.length > 1 ? crew : [''];
+    assert.deepEqual(log.map(e => e.who), log.map((_, i) => who[i % who.length]), 'ход идёт по кругу');
+    assert.equal(p.doc.querySelectorAll('.prizes li').length, crew.length > 1 ? crew.length : 0, 'приз каждому');
   }
-  assert.deepEqual([...p.doc.querySelectorAll('.score b')].map(b => +b.textContent), [total(0), total(1)]);
   const own = cards.filter(([r]) => r !== 'one').map(String);
   assert.equal(new Set(own).size, own.length, 'слова не повторяются');
 
@@ -113,6 +127,29 @@ function playGame(turns) {
   assert(q.doc.querySelector('.pause'), 'после перезагрузки партия на паузе');
   q.key('Space');
   assert.equal(q.state().g.cur.card.en, word, 'слово то же');
-  console.log(`Ходов на команду: ${turns}. Сыграно ходов: ${log.length}, счёт ${total(0)}:${total(1)}.`);
+  console.log(`${team ? 'Команды' : 'Без команд'}, игроки: ${names || 'без имён'}. Ходов: ${log.length}, счёт ${shown.join(':')}.`);
+  return p.storage();
 }
-for (const turns of [1, 2, 3]) playGame(turns);
+
+playGame({ names: 'Аня, Гена' });
+playGame({ names: 'Аня, Гена, Ян', turns: 2 });
+playGame({ names: 'Аня, Гена, Ян, Оля, Влад', turns: 3 });
+playGame({ names: '' });
+const crowd = 'Маша, Боря, Оля, Влад, Маша';
+playGame({ team: true, names: crowd });
+const saved = playGame({ team: true, names: crowd, turns: 2 });
+
+// Сохранение прошлой версии, где режима ещё не было: партия на середине продолжается командами, законченная ничего не ломает.
+const old = JSON.parse(saved['lyapni.v1']);
+delete old.set.mode; delete old.g.n;
+const q = open({ ...saved, 'lyapni.v1': JSON.stringify(old) });
+q.key('Space'); q.key('Space'); q.wait(61000); q.wait(1500);
+assert.match(q.doc.body.textContent, /Посчитали не так/);
+q.key('Space');
+assert.match(q.doc.querySelector('.scr').textContent, /Loud|Оля|Влад|Боря|Маша/);
+assert.equal(q.state().set.mode, 'team');
+old.g.over = true;
+const done = open({ 'lyapni.v1': JSON.stringify(old) });
+done.key('Space');
+assert.match(done.doc.querySelector('h1').textContent, /Кто играет/);
+console.log('Старые сохранения открываются.');
