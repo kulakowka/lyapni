@@ -1,3 +1,8 @@
 node_modules
 .firebase
+shots
 *.log
+# ключи и настройки машины в репозиторий не попадают
+*key*.json
+*service-account*.json
+.env*

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ляпни по-английски: игра для компании друзей</title>
+<meta name="description" content="Весёлая игра на две команды и один ноутбук: объясняй слова по-английски, показывай, ври и сочиняй истории. Пять раундов, счёт и время ведёт страница. Бесплатно, без регистрации.">
+<!-- Адрес сайта. Сменить его сразу везде: node tools/set-domain.mjs новый.домен -->
+<link rel="canonical" href="https://lyapni.antonkulakov.com/">
+<meta name="theme-color" content="#ffc81a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ляпни по-английски">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://lyapni.antonkulakov.com/">
+<meta property="og:title" content="Ляпни по-английски">
+<meta property="og:description" content="Игра для компании друзей: две команды, один ноутбук и очень смелый английский.">
+<meta property="og:image" content="https://lyapni.antonkulakov.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Две кляксы играют: одна кричит «It’s a big cat, but angry!», другая отвечает «My boss?!»">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ляпни по-английски">
+<meta name="twitter:description" content="Игра для компании друзей: две команды, один ноутбук и очень смелый английский.">
+<meta name="twitter:image" content="https://lyapni.antonkulakov.com/og.png">
+<meta name="author" content="Антон Кулаков">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<noscript>Игре нужен JavaScript: включи его в настройках браузера.</noscript>
+<script>window.WORDS = {};</script>
+<script src="words/say.js"></script>
+<script src="words/act.js"></script>
+<script src="words/bluff.js"></script>
+<script src="words/story.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
