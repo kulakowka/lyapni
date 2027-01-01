@@ -100,7 +100,9 @@ button.chip:hover{background:rgb(255 255 255/.34)}
 .card .big{max-width:100%;font-size:clamp(24px,calc(min(112vw,1390px)/var(--n,10)),104px);overflow-wrap:normal}
 .card .ru{font-size:clamp(20px,2.5vw,34px);font-weight:700;line-height:1.25}
 .card .lit{font-size:clamp(17px,1.7vw,23px);color:#5b4b7c}
-.card mark{background:var(--sun);color:inherit;border-radius:.16em;padding:0 .1em}
+/* Плашка ровно по буквам: строка .89em режет лишний воздух шрифта сверху, .28em снизу закрывают хвосты g и p и не раздвигают строки */
+.card mark{display:inline-block;white-space:nowrap;background:var(--sun);color:inherit;border-radius:.16em;line-height:.89;padding:0 .1em .28em;margin-bottom:-.28em}
+.card .big:has(mark){line-height:1.25;padding-bottom:.1em}
 .ban{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;font-size:clamp(18px,2vw,27px);font-weight:800}
 .ban s{background:var(--ink);color:#fff;border-radius:12px;padding:6px 18px;text-decoration-thickness:3px;text-decoration-color:#ff7aa9}
 .help{font-size:clamp(16px,1.5vw,20px);color:#4b3c6b}
